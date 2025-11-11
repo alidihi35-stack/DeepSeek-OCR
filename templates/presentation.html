@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Entrepreneuriat - Présentation 3D Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 1200px;
+            padding: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .slide h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #ffd700;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+        }
+
+        .slide p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .slide ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .slide li {
+            font-size: 1.2rem;
+            line-height: 2;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .slide li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h4 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-counter {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-top: -20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                width: 90%;
+                padding: 30px;
+            }
+
+            .slide h1 {
+                font-size: 2.5rem;
+            }
+
+            .slide h2 {
+                font-size: 1.8rem;
+            }
+
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .emoji {
+            font-size: 3rem;
+            display: inline-block;
+            margin-right: 20px;
+        }
+
+        .center-content {
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ffd700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- Slide 1: Introduction -->
+    <div class="slide active" data-slide="1">
+        <div class="center-content">
+            <span class="emoji">🚀</span>
+            <h1>L'ENTREPRENEURIAT</h1>
+            <p class="subtitle">Transformer les Idées en Réalité</p>
+            <p style="font-size: 1.5rem; margin-top: 40px;">Une présentation interactive 3D sur l'art de créer et développer des entreprises innovantes</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Qu'est-ce que l'entrepreneuriat? -->
+    <div class="slide" data-slide="2">
+        <h2><span class="emoji">💡</span>Qu'est-ce que l'Entrepreneuriat?</h2>
+        <p>L'entrepreneuriat est le processus de <span class="highlight">création, développement et gestion</span> d'une nouvelle entreprise pour générer des profits tout en prenant des risques calculés.</p>
+        
+        <h3>Les Piliers Fondamentaux:</h3>
+        <ul>
+            <li><strong>Innovation:</strong> Créer de nouvelles solutions aux problèmes existants</li>
+            <li><strong>Vision:</strong> Avoir une perspective claire de l'avenir</li>
+            <li><strong>Courage:</strong> Prendre des risques calculés</li>
+            <li><strong>Persévérance:</strong> Surmonter les obstacles et échecs</li>
+            <li><strong>Passion:</strong> Croire en son projet avec conviction</li>
+        </ul>
+    </div>
+
+    <!-- Slide 3: Caractéristiques d'un Entrepreneur -->
+    <div class="slide" data-slide="3">
+        <h2><span class="emoji">⭐</span>Caractéristiques d'un Entrepreneur à Succès</h2>
+        
+        <div class="grid-container">
+            <div class="card">
+                <h4>🎯 Leadership</h4>
+                <p>Capacité à inspirer et guider une équipe vers un objectif commun</p>
+            </div>
+            <div class="card">
+                <h4>🔄 Adaptabilité</h4>
+                <p>Flexibilité face aux changements du marché et aux défis</p>
+            </div>
+            <div class="card">
+                <h4>💪 Résilience</h4>
+                <p>Force mentale pour rebondir après les échecs</p>
+            </div>
+            <div class="card">
+                <h4>🧠 Créativité</h4>
+                <p>Pensée innovante pour résoudre les problèmes</p>
+            </div>
+            <div class="card">
+                <h4>📊 Vision Stratégique</h4>
+                <p>Planification à long terme et anticipation des tendances</p>
+            </div>
+            <div class="card">
+                <h4>🤝 Networking</h4>
+                <p>Construction de relations professionnelles solides</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Les Étapes de Création -->
+    <div class="slide" data-slide="4">
+        <h2><span class="emoji">📋</span>Les Étapes de Création d'Entreprise</h2>
+        
+        <ul>
+            <li><strong>1. Idéation:</strong> Identifier un problème et concevoir une solution innovante</li>
+            <li><strong>2. Étude de Marché:</strong> Analyser la demande, la concurrence et les opportunités</li>
+            <li><strong>3. Business Plan:</strong> Élaborer un plan détaillé (stratégie, finances, marketing)</li>
+            <li><strong>4. Financement:</strong> Trouver les ressources financières nécessaires</li>
+            <li><strong>5. Lancement:</strong> Créer le produit/service et le mettre sur le marché</li>
+            <li><strong>6. Croissance:</strong> Développer l'entreprise et optimiser les opérations</li>
+            <li><strong>7. Scaling:</strong> Expansion et augmentation de la portée</li>
+        </ul>
+    </div>
+
+    <!-- Slide 5: Sources de Financement -->
+    <div class="slide" data-slide="5">
+        <h2><span class="emoji">💰</span>Sources de Financement</h2>
+        
+        <div class="grid-container">
+            <div class="card">
+                <h4>🏦 Bootstrapping</h4>
+                <p>Autofinancement avec ses propres économies et revenus générés</p>
+            </div>
+            <div class="card">
+                <h4>👼 Business Angels</h4>
+                <p>Investisseurs individuels qui apportent capital et expertise</p>
+            </div>
+            <div class="card">
+                <h4>🚀 Capital-Risque (VC)</h4>
+                <p>Fonds d'investissement pour startups à fort potentiel</p>
+            </div>
+            <div class="card">
+                <h4>🏛️ Prêts Bancaires</h4>
+                <p>Financement traditionnel avec remboursement programmé</p>
+            </div>
+            <div class="card">
+                <h4>👥 Crowdfunding</h4>
+                <p>Financement participatif via des plateformes en ligne</p>
+            </div>
+            <div class="card">
+                <h4>🎓 Incubateurs/Accélérateurs</h4>
+                <p>Programmes de soutien avec mentorat et financement</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Stratégies de Croissance -->
+    <div class="slide" data-slide="6">
+        <h2><span class="emoji">📈</span>Stratégies de Croissance</h2>
+        
+        <h3>Croissance Organique:</h3>
+        <ul>
+            <li>Amélioration continue du produit/service</li>
+            <li>Expansion de la base client existante</li>
+            <li>Optimisation des processus internes</li>
+        </ul>
+
+        <h3>Croissance Externe:</h3>
+        <ul>
+            <li>Acquisitions et fusions stratégiques</li>
+            <li>Partenariats et alliances</li>
+            <li>Expansion géographique</li>
+        </ul>
+
+        <h3>Innovation:</h3>
+        <ul>
+            <li>Développement de nouveaux produits</li>
+            <li>Diversification de l'offre</li>
+            <li>Adoption de nouvelles technologies</li>
+        </ul>
+    </div>
+
+    <!-- Slide 7: Défis et Solutions -->
+    <div class="slide" data-slide="7">
+        <h2><span class="emoji">⚠️</span>Défis Communs et Solutions</h2>
+        
+        <div class="grid-container">
+            <div class="card">
+                <h4>🎯 Défi: Trouver le Product-Market Fit</h4>
+                <p><strong>Solution:</strong> Tests itératifs, feedback clients, pivots rapides</p>
+            </div>
+            <div class="card">
+                <h4>💸 Défi: Gestion de Trésorerie</h4>
+                <p><strong>Solution:</strong> Planification financière rigoureuse, contrôle des coûts</p>
+            </div>
+            <div class="card">
+                <h4>👥 Défi: Recrutement de Talents</h4>
+                <p><strong>Solution:</strong> Culture d'entreprise forte, packages attractifs</p>
+            </div>
+            <div class="card">
+                <h4>📢 Défi: Visibilité et Marketing</h4>
+                <p><strong>Solution:</strong> Stratégie digitale, content marketing, SEO</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Success Stories -->
+    <div class="slide" data-slide="8">
+        <h2><span class="emoji">🏆</span>Exemples de Réussite Inspirants</h2>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number">$3T</span>
+                <span class="stat-label">Valeur Apple</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">3.5B</span>
+                <span class="stat-label">Utilisateurs Meta</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">500M</span>
+                <span class="stat-label">Clients Amazon</span>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 40px;">Leçons Clés:</h3>
+        <ul>
+            <li>Commencer petit, penser grand</li>
+            <li>L'échec est une étape vers le succès</li>
+            <li>L'innovation constante est essentielle</li>
+            <li>L'équipe fait la différence</li>
+            <li>La persévérance paie toujours</li>
+        </ul>
+    </div>
+
+    <!-- Slide 9: Conclusion -->
+    <div class="slide" data-slide="9">
+        <div class="center-content">
+            <span class="emoji">🌟</span>
+            <h2>L'Entrepreneuriat: Un Voyage Extraordinaire</h2>
+            
+            <p style="font-size: 1.4rem; margin: 40px 0;">
+                "Le meilleur moment pour planter un arbre était il y a 20 ans.<br>
+                Le deuxième meilleur moment est <span class="highlight">maintenant</span>."
+            </p>
+
+            <div class="stats" style="margin-top: 50px;">
+                <div class="stat-item">
+                    <span class="stat-number">💡</span>
+                    <span class="stat-label">Innovez</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">🚀</span>
+                    <span class="stat-label">Lancez-vous</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">💪</span>
+                    <span class="stat-label">Persévérez</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">🏆</span>
+                    <span class="stat-label">Réussissez</span>
+                </div>
+            </div>
+
+            <p style="font-size: 1.3rem; margin-top: 50px;">
+                <strong>Merci de votre attention!</strong><br>
+                Prêt à devenir entrepreneur? 🚀
+            </p>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn">← Précédent</button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">9</span>
+        </div>
+        <button class="nav-btn" id="nextBtn">Suivant →</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 9;
+        let scene, camera, renderer, particles;
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const colors = [];
+
+            for (let i = 0; i < 5000; i++) {
+                vertices.push(
+                    Math.random() * 2000 - 1000,
+                    Math.random() * 2000 - 1000,
+                    Math.random() * 2000 - 1000
+                );
+
+                colors.push(
+                    Math.random(),
+                    Math.random(),
+                    Math.random()
+                );
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 3,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            camera.position.z = 500;
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            particles.rotation.x += 0.0005;
+            particles.rotation.y += 0.001;
+
+            renderer.render(scene, camera);
+        }
+
+        function updateSlide() {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            const activeSlide = document.querySelector(`[data-slide="${currentSlide}"]`);
+            if (activeSlide) {
+                activeSlide.classList.add('active');
+            }
+
+            document.getElementById('currentSlide').textContent = currentSlide;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            } else if (e.key === 'ArrowRight' && currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        initThreeJS();
+        updateSlide();
+    </script>
+</body>
+</html>

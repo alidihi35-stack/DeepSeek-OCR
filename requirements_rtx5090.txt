@@ -1,0 +1,16 @@
+# Updated requirements for RTX 5090 (Blackwell architecture, sm_120)
+# Use with PyTorch 2.7.0+ and CUDA 12.4+
+
+# Core dependencies (same as original)
+transformers==4.46.3
+tokenizers==0.20.3
+PyMuPDF
+img2pdf
+einops
+easydict
+addict 
+Pillow
+numpy
+
+# Note: Install PyTorch, vLLM, and flash-attention separately with CUDA 12.4 support
+# See install_rtx5090.sh for the complete installation script
